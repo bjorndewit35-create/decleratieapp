@@ -6,6 +6,9 @@ export const FC_APPROVED: ExpenseStatus[] = ['goedgekeurd_fc', 'wacht_op_am', 'a
 export const AM_VISIBLE: ExpenseStatus[] = ['wacht_op_am', 'am_goedgekeurd', 'am_afgekeurd', 'gefactureerd']
 export const EDITABLE: ExpenseStatus[] = ['concept', 'afgekeurd_fc']
 
+/** Standaard kantooradres (terugval als de instelling ontbreekt). */
+export const DEFAULT_OFFICE_ADDRESS = 'De Tienden 22, 5674 TB Nuenen'
+
 export const STATUS_LABELS: Record<ExpenseStatus, string> = {
   concept: 'Concept',
   ingediend: 'Ingediend',

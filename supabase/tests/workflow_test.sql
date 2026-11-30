@@ -90,6 +90,9 @@ select pg_temp.check((select count(*) from public.expenses) = 0, 'Bas ziet decla
 select pg_temp.check((select count(*) from public.receipts) = 0, 'Bas ziet bonnen van Emma niet');
 select pg_temp.check((select count(*) from public.profiles) = 1, 'Bas ziet alleen zijn eigen profiel');
 select pg_temp.check((select count(*) from public.list_account_managers()) = 1, 'Bas kan accountmanagers kiezen');
+select pg_temp.check((select office_address from public.settings) = 'De Tienden 22, 5674 TB Nuenen', 'medewerker leest het kantooradres');
+update public.settings set office_address = 'Elders 1';
+select pg_temp.check((select office_address from public.settings) = 'De Tienden 22, 5674 TB Nuenen', 'medewerker kan het kantooradres niet wijzigen');
 
 -- ===== Accountmanager ziet nog niets voor FC-akkoord =====
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);

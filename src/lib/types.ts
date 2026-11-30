@@ -48,6 +48,8 @@ export interface ExpenseType {
 
 export interface Settings {
   km_rate: number
+  /** Kantooradres, met één tik in te vullen als start- of eindadres */
+  office_address: string
 }
 
 /** Velden die een medewerker zelf invult. */

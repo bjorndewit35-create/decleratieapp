@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { AddressInput } from '../components/AddressInput'
-import { TypeIcon } from '../components/icons'
+import { OfficeIcon, TypeIcon } from '../components/icons'
 import { ProjectPicker } from '../components/ProjectPicker'
 import { ReceiptGallery, useReceipts } from '../components/Receipts'
-import { Button, Card, ErrorBox, Field, Input, Loading, PageTitle, Select, Sheet, Textarea } from '../components/ui'
+import { Button, Card, ErrorBox, Field, Input, Loading, PageTitle, Select, Sheet, Textarea, cx } from '../components/ui'
 import { useAccountManagers, useExpenseMutation, useExpenseTypes, useProjects, useSettings } from '../hooks'
 import {
+  DEFAULT_OFFICE_ADDRESS,
   EDITABLE,
   TYPE_LABELS,
   TYPE_ORDER,
@@ -113,6 +114,7 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
 
   const type = types.data?.find((t) => t.code === form.expense_type)
   const rate = settings.data?.km_rate ?? 0.23
+  const office = settings.data?.office_address || DEFAULT_OFFICE_ADDRESS
   const isKm = form.expense_type === 'kilometers'
   const set = (patch: Partial<ExpenseInput>) => setForm((f) => ({ ...f, ...patch }))
 
@@ -183,28 +185,50 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
 
         {isKm ? (
           <>
-            <Field label="Startadres">
-              <AddressInput
-                value={form.from_address ?? ''}
-                placeholder="Straat, plaats"
-                onChange={(v) => set({ from_address: v, km_calculated: null })}
-                onPick={(v) => {
-                  set({ from_address: v })
-                  calculate(v, form.to_address)
+            <div>
+              <Field label="Startadres">
+                <AddressInput
+                  value={form.from_address ?? ''}
+                  placeholder="Straat, plaats"
+                  onChange={(v) => set({ from_address: v, km_calculated: null })}
+                  onPick={(v) => {
+                    set({ from_address: v })
+                    calculate(v, form.to_address)
+                  }}
+                />
+              </Field>
+              <OfficeButton
+                address={office}
+                active={form.from_address === office}
+                label="Start bij kantoor"
+                onClick={() => {
+                  set({ from_address: office })
+                  calculate(office, form.to_address)
                 }}
               />
-            </Field>
-            <Field label="Eindadres">
-              <AddressInput
-                value={form.to_address ?? ''}
-                placeholder="Straat, plaats"
-                onChange={(v) => set({ to_address: v, km_calculated: null })}
-                onPick={(v) => {
-                  set({ to_address: v })
-                  calculate(form.from_address, v)
+            </div>
+            <div>
+              <Field label="Eindadres">
+                <AddressInput
+                  value={form.to_address ?? ''}
+                  placeholder="Straat, plaats"
+                  onChange={(v) => set({ to_address: v, km_calculated: null })}
+                  onPick={(v) => {
+                    set({ to_address: v })
+                    calculate(form.from_address, v)
+                  }}
+                />
+              </Field>
+              <OfficeButton
+                address={office}
+                active={form.to_address === office}
+                label="Eindig bij kantoor"
+                onClick={() => {
+                  set({ to_address: office })
+                  calculate(form.from_address, office)
                 }}
               />
-            </Field>
+            </div>
             <label className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -419,5 +443,27 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
         )}
       </div>
     </div>
+  )
+}
+
+/** Vult met één tik het kantooradres in als start- of eindadres. */
+function OfficeButton({ address, active, label, onClick }: { address: string; active: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      title={address}
+      className={cx(
+        'mt-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+        active ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white text-ink hover:border-ink',
+      )}
+    >
+      <OfficeIcon className={cx('h-5 w-5 shrink-0', active ? 'text-arctic' : 'text-brand-600')} />
+      <span className="min-w-0">
+        {label}
+        <span className={cx('block truncate text-xs font-normal', active ? 'text-white/75' : 'text-slate-600')}>{address}</span>
+      </span>
+    </button>
   )
 }

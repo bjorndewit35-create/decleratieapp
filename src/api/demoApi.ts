@@ -12,7 +12,7 @@ import type {
   Receipt,
   Settings,
 } from '../lib/types'
-import { AM_VISIBLE, EDITABLE, mileageAmount, openPeriod, statusAfterFc, validateForSubmit } from '../lib/rules'
+import { AM_VISIBLE, DEFAULT_OFFICE_ADDRESS, EDITABLE, mileageAmount, openPeriod, statusAfterFc, validateForSubmit } from '../lib/rules'
 
 interface Db {
   version: number
@@ -79,6 +79,7 @@ export const DEMO_USERS = [
 ]
 
 const CITIES: [string, number, number][] = [
+  [DEFAULT_OFFICE_ADDRESS, 51.4652, 5.5637],
   ['Stationsplein 1, Amsterdam', 52.3789, 4.9003],
   ['Dam 1, Amsterdam', 52.3731, 4.8932],
   ['Zuidas, Gustav Mahlerlaan 10, Amsterdam', 52.3383, 4.8722],
@@ -165,7 +166,7 @@ function seed(): Db {
     { ...blank, id: 'demo-x3', employee_id: ids.e2, expense_type: 'parkeren_zaak', amount: 12.5, description: 'Parkeren bij klant', location: 'Q-Park Zuidas', license_plate: 'XK-123-B', project_id: 'demo-p2', account_manager_id: ids.am1, status: 'wacht_op_am', submitted_at: nowIso(), fc_reviewed_by: ids.fc, fc_reviewed_at: nowIso(), payroll_period: period, expense_date: daysAgo(8) },
     { ...blank, id: 'demo-x4', employee_id: ids.e2, expense_type: 'intermediair', amount: 34.95, description: 'Vakliteratuur', supplier: 'Managementboek', status: 'goedgekeurd_fc', submitted_at: nowIso(), fc_reviewed_by: ids.fc, fc_reviewed_at: nowIso(), payroll_period: period, expense_date: daysAgo(10) },
     { ...blank, id: 'demo-x5', employee_id: ids.e1, expense_type: 'parkeren_prive', amount: 7.2, description: 'Parkeren kantoor Amsterdam', location: 'Amsterdam Centrum', status: 'afgekeurd_fc', fc_reason: 'Bon is onleesbaar, graag opnieuw fotograferen', submitted_at: nowIso(), fc_reviewed_by: ids.fc, fc_reviewed_at: nowIso(), expense_date: daysAgo(12) },
-    { ...blank, id: 'demo-x6', employee_id: ids.am1, expense_type: 'kilometers', amount: mileageAmount(60.4, 0.23), km_rate: 0.23, description: 'Kick-off', from_address: 'Stationsplein 1, Amersfoort', to_address: 'Neude 11, Utrecht', round_trip: true, km_calculated: 30.2, km_declared: 60.4, project_id: 'demo-p2', account_manager_id: ids.am1, status: 'am_goedgekeurd', recharge: true, submitted_at: nowIso(), fc_reviewed_by: ids.fc, fc_reviewed_at: nowIso(), am_reviewed_by: ids.am1, am_reviewed_at: nowIso(), payroll_period: period, expense_date: daysAgo(14) },
+    { ...blank, id: 'demo-x6', employee_id: ids.am1, expense_type: 'kilometers', amount: mileageAmount(190.4, 0.23), km_rate: 0.23, description: 'Kick-off', from_address: DEFAULT_OFFICE_ADDRESS, to_address: 'Neude 11, Utrecht', round_trip: true, km_calculated: 95.2, km_declared: 190.4, project_id: 'demo-p2', account_manager_id: ids.am1, status: 'am_goedgekeurd', recharge: true, submitted_at: nowIso(), fc_reviewed_by: ids.fc, fc_reviewed_at: nowIso(), am_reviewed_by: ids.am1, am_reviewed_at: nowIso(), payroll_period: period, expense_date: daysAgo(14) },
   ]
   const receipts = [
     { id: 'demo-r1', expense_id: 'demo-x2', storage_path: 'demo/x2.svg', content_type: 'image/svg+xml', uploaded_at: nowIso(), data_url: receiptSvg('Brasserie Coolsingel', '€ 16,80') },
@@ -173,7 +174,7 @@ function seed(): Db {
     { id: 'demo-r3', expense_id: 'demo-x4', storage_path: 'demo/x4.svg', content_type: 'image/svg+xml', uploaded_at: nowIso(), data_url: receiptSvg('Managementboek', '€ 34,95') },
     { id: 'demo-r4', expense_id: 'demo-x5', storage_path: 'demo/x5.svg', content_type: 'image/svg+xml', uploaded_at: nowIso(), data_url: receiptSvg('Parkeren', '€ 7,20') },
   ]
-  return { version: VERSION, profiles, projects, types, settings: { km_rate: 0.23 }, periods: [], expenses, receipts, audit: [] }
+  return { version: VERSION, profiles, projects, types, settings: { km_rate: 0.23, office_address: DEFAULT_OFFICE_ADDRESS }, periods: [], expenses, receipts, audit: [] }
 }
 
 function load(): Db {
@@ -325,7 +326,8 @@ export function createDemoApi(): Api {
         if (!isFc(me())) throw new Error('Geen toegang')
         Object.assign(db.types.find((t) => t.code === code)!, patch)
       }),
-    getSettings: () => read((db) => db.settings),
+    // Oudere demo-opslag kent nog geen kantooradres
+    getSettings: () => read((db) => ({ ...db.settings, office_address: db.settings.office_address || DEFAULT_OFFICE_ADDRESS })),
     updateSettings: (patch) =>
       mutate((db) => {
         if (!isFc(me())) throw new Error('Geen toegang')

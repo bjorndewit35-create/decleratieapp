@@ -61,7 +61,7 @@ Maakt `dist-artifact/declaraties-demo.html`: één bestand met de complete demo,
    ```
 6. **Frontend**: kopieer `.env.example` naar `.env`, vul `VITE_SUPABASE_URL` en `VITE_SUPABASE_ANON_KEY` in en host de map `dist/` na `npm run build` op bijv. Vercel of Netlify (rewrites voor de app staan al in `vercel.json` / `public/_redirects`).
 7. Jezelf als eerste gebruiker aanmaken: Supabase → Authentication → *Invite user* met je eigen e-mailadres. Daarna nodig je collega's uit via **Beheer → Gebruikers**.
-8. In **Beheer → Instellingen**: kilometertarief, Loket-looncomponent per soort en eventuele maximumbedragen. In **Beheer → Projecten**: importeer je projectlijst (Excel/CSV met Projectnummer, Projectnaam, Klant, Accountmanager).
+8. In **Beheer → Instellingen**: kilometertarief, kantooradres (met één tik in te vullen als start- of eindadres), Loket-looncomponent per soort en eventuele maximumbedragen. In **Beheer → Projecten**: importeer je projectlijst (Excel/CSV met Projectnummer, Projectnaam, Klant, Accountmanager).
 
 Op de telefoon: open de app in Safari (iPhone) of Chrome (Android) en kies *Zet op beginscherm*.
 

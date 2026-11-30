@@ -8,4 +8,5 @@ createdb "$DB"
 trap 'dropdb --if-exists "$DB"' EXIT
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase_stub.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f ../migrations/20261130000000_init.sql
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f ../migrations/20261201000000_office_address.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f workflow_test.sql

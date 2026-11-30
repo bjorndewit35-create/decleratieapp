@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Api } from './types'
 import type { Expense, ExpenseInput, Profile, Receipt } from '../lib/types'
-import { AM_VISIBLE } from '../lib/rules'
+import { AM_VISIBLE, DEFAULT_OFFICE_ADDRESS } from '../lib/rules'
 
 const BUCKET = 'receipts'
 
@@ -120,9 +120,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       check(await sb.from('expense_types').update(patch).eq('code', code))
     },
     async getSettings() {
-      const res = await sb.from('settings').select('km_rate').eq('id', 1).single()
+      const res = await sb.from('settings').select('km_rate, office_address').eq('id', 1).single()
       if (res.error) throw new Error(res.error.message)
-      return { km_rate: Number(res.data.km_rate) }
+      return { km_rate: Number(res.data.km_rate), office_address: res.data.office_address || DEFAULT_OFFICE_ADDRESS }
     },
     async updateSettings(patch) {
       check(await sb.from('settings').update(patch).eq('id', 1))

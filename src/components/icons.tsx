@@ -60,6 +60,13 @@ export const PlusIcon = (p: P) => (
     <path d="M12 5v14M5 12h14" />
   </Icon>
 )
+export const OfficeIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16" />
+    <path d="M15 9h4a1 1 0 0 1 1 1v11" />
+    <path d="M8 8h3M8 12h3M8 16h3M2.5 21h19" />
+  </Icon>
+)
 export const CameraIcon = (p: P) => (
   <Icon {...p}>
     <path d="M4 8h3l2-3h6l2 3h3v11H4z" />

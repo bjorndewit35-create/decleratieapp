@@ -5,7 +5,7 @@ import { Button, Card, ErrorBox, Field, Input, Loading, PageTitle, Pill, Sheet, 
 import { useAccountManagers, useExpenseTypes, useProfiles, useProjects, useSettings } from '../hooks'
 import { readSheet } from '../lib/exports'
 import { parseProjectRows, type ImportedProject } from '../lib/projectImport'
-import type { ExpenseType, Profile, Role } from '../lib/types'
+import type { ExpenseType, Profile, Role, Settings } from '../lib/types'
 
 const ROLE_LABELS: Record<Role, string> = {
   medewerker: 'Medewerker',
@@ -24,7 +24,7 @@ export function Admin() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={cx('flex-1 rounded-md px-3 py-2 text-sm font-medium capitalize', tab === t ? 'bg-white shadow-sm' : 'text-slate-600')}
+            className={cx('flex-auto rounded-md px-1.5 py-2 text-sm font-medium whitespace-nowrap capitalize sm:px-3', tab === t ? 'bg-white shadow-sm' : 'text-slate-600')}
           >
             {t}
           </button>
@@ -325,6 +325,7 @@ function SettingsTab() {
   const types = useExpenseTypes()
   const qc = useQueryClient()
   const [rate, setRate] = useState<string | null>(null)
+  const [office, setOffice] = useState<string | null>(null)
   const [edits, setEdits] = useState<Record<string, Partial<ExpenseType>>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -355,6 +356,16 @@ function SettingsTab() {
               }}
             />
           </div>
+        </Field>
+        <Field label="Kantooradres" hint="Medewerkers vullen dit met één tik in als start- of eindadres bij kilometers.">
+          <Input
+            id="office-address"
+            value={office ?? settings.data?.office_address ?? ''}
+            onChange={(e) => {
+              setSaved(false)
+              setOffice(e.target.value)
+            }}
+          />
         </Field>
       </Card>
 
@@ -406,12 +417,16 @@ function SettingsTab() {
           setBusy(true)
           setError(null)
           try {
-            if (rate != null) await api.updateSettings({ km_rate: Number(rate) })
+            const patch: Partial<Settings> = {}
+            if (rate != null) patch.km_rate = Number(rate)
+            if (office != null && office.trim()) patch.office_address = office.trim()
+            if (Object.keys(patch).length) await api.updateSettings(patch)
             for (const [code, patch] of Object.entries(edits)) await api.updateExpenseType(code, patch)
             await qc.invalidateQueries({ queryKey: ['settings'] })
             await qc.invalidateQueries({ queryKey: ['types'] })
             setEdits({})
             setRate(null)
+            setOffice(null)
             setSaved(true)
           } catch (e) {
             setError(e)
