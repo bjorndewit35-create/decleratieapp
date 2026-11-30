@@ -5,6 +5,7 @@ import { api } from '../api'
 import { useExpenseMutation } from '../hooks'
 import type { Receipt } from '../lib/types'
 import { Button, ErrorBox, Sheet } from './ui'
+import { CameraIcon } from './icons'
 
 export const useReceipts = (expenseId: string | undefined) =>
   useQuery({
@@ -105,9 +106,9 @@ export function ReceiptGallery({
               type="button"
               onClick={() => input.current?.click()}
               disabled={busy}
-              className="flex h-24 w-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-brand-500/50 text-brand-600 hover:bg-brand-50"
+              className="flex h-24 w-20 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-brand-600/60 text-brand-600 hover:bg-brand-50"
             >
-              <span className="text-2xl leading-none">{busy ? '…' : '📷'}</span>
+              {busy ? <span className="text-2xl leading-none">…</span> : <CameraIcon className="h-7 w-7" />}
               <span className="text-xs font-medium">{busy ? 'Bezig' : 'Bon toevoegen'}</span>
             </button>
             <input

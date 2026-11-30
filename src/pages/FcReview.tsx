@@ -45,7 +45,7 @@ export function FcReview() {
       {q.isLoading ? (
         <Loading />
       ) : list.length === 0 ? (
-        <Empty>Er zijn geen declaraties om te beoordelen. 🎉</Empty>
+        <Empty>Er zijn geen declaraties om te beoordelen.</Empty>
       ) : (
         <>
           <div className="mb-2 flex items-center justify-between px-1 text-sm">

@@ -88,7 +88,7 @@ export function ProjectOverview() {
       ) : (
         <>
           <div className="mb-1 hidden print:block">
-            <h2 className="text-lg font-semibold">
+            <h2 className="font-tektur text-lg font-semibold">
               {project.project_number} · {project.name}
             </h2>
             <div className="text-sm">
@@ -99,15 +99,15 @@ export function ProjectOverview() {
           <div className="mb-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
             <Card className="p-3">
               <div className="text-xs text-slate-500">Totaal gemaakt</div>
-              <div className="text-lg font-semibold tabular-nums">{formatEuro(overview.total)}</div>
+              <div className="font-tektur text-lg font-semibold tabular-nums">{formatEuro(overview.total)}</div>
             </Card>
             <Card className="p-3">
               <div className="text-xs text-slate-500">Door te belasten</div>
-              <div className="text-lg font-semibold tabular-nums">{formatEuro(overview.rechargeTotal)}</div>
+              <div className="font-tektur text-lg font-semibold tabular-nums">{formatEuro(overview.rechargeTotal)}</div>
             </Card>
             <Card className="p-3">
               <div className="text-xs text-slate-500">Nog te factureren</div>
-              <div className="text-lg font-semibold tabular-nums text-brand-700">{formatEuro(overview.openToInvoice)}</div>
+              <div className="font-tektur text-lg font-semibold tabular-nums text-brand-700">{formatEuro(overview.openToInvoice)}</div>
             </Card>
           </div>
 

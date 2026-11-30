@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useMe } from '../auth'
-import { TYPE_ICONS } from '../components/ExpenseRow'
 import { ReceiptGallery } from '../components/Receipts'
 import { AmActions, FcActions } from '../components/ReviewActions'
 import { Button, Card, ErrorBox, Loading, PageTitle, StatusBadge } from '../components/ui'
@@ -52,13 +51,13 @@ export function ExpenseDetail() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <PageTitle>
-        {TYPE_ICONS[e.expense_type]} {lookup.type(e.expense_type)?.name ?? TYPE_LABELS[e.expense_type]}
+        {lookup.type(e.expense_type)?.name ?? TYPE_LABELS[e.expense_type]}
       </PageTitle>
 
       <Card className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="text-2xl font-bold tabular-nums">{formatEuro(e.amount)}</div>
+            <div className="font-tektur text-2xl font-semibold tabular-nums">{formatEuro(e.amount)}</div>
             <div className="text-sm text-slate-500">{e.description}</div>
           </div>
           <StatusBadge status={e.status} />

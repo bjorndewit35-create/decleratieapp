@@ -14,6 +14,8 @@
     "build:artifact": "tsc -b && vite build --mode artifact && node scripts/artifact-html.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/tektur": "^5.3.0",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "browser-image-compression": "^2.0.2",

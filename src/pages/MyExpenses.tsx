@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import { PlusIcon } from '../components/icons'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { Card, Empty, ErrorBox, Loading, PageTitle, cx } from '../components/ui'
 import { EDITABLE, FC_APPROVED, formatEuro } from '../lib/rules'
@@ -34,20 +35,23 @@ export function MyExpenses() {
 
       <Link
         to="/nieuw"
-        className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-4 text-base font-semibold text-white shadow-sm hover:bg-brand-700"
+        className="mb-4 block overflow-hidden rounded-lg bg-ink text-white transition-colors hover:bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
-        <span className="text-xl leading-none">＋</span> Nieuwe declaratie
+        <span className="flex items-center justify-center gap-2 px-4 py-4 font-tektur text-base font-semibold">
+          <PlusIcon className="h-5 w-5 text-arctic" /> Nieuwe declaratie
+        </span>
+        <span className="brand-line block" />
       </Link>
 
       {(pending > 0 || rejected > 0) && (
         <div className="mb-4 grid grid-cols-2 gap-3">
           <Card className="p-3">
             <div className="text-xs text-slate-500">In behandeling</div>
-            <div className="text-lg font-semibold tabular-nums">{formatEuro(pending)}</div>
+            <div className="font-tektur text-lg font-semibold tabular-nums">{formatEuro(pending)}</div>
           </Card>
           <Card className={cx('p-3', rejected > 0 && 'border-red-200 bg-red-50')}>
             <div className="text-xs text-slate-500">Afgekeurd</div>
-            <div className="text-lg font-semibold">{rejected}</div>
+            <div className="font-tektur text-lg font-semibold">{rejected}</div>
           </Card>
         </div>
       )}
@@ -59,7 +63,7 @@ export function MyExpenses() {
             onClick={() => setFilter(f.key)}
             className={cx(
               'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium',
-              filter === f.key ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200',
+              filter === f.key ? 'bg-ink text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300',
             )}
           >
             {f.label}

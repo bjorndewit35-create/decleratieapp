@@ -3,7 +3,8 @@ import { api } from '../api'
 import { DEMO_USERS, setDemoUser } from '../api/demoApi'
 import { useAuth } from '../auth'
 import { Button, Card, ErrorBox, Field, Input } from '../components/ui'
-import iconUrl from '../assets/icon.svg'
+import logoUrl from '../assets/logo-hoevenaars.svg'
+import { BrandOutline } from '../components/BrandOutline'
 
 export function Login() {
   const { refresh } = useAuth()
@@ -29,12 +30,15 @@ export function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm space-y-6">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4 py-10 text-white">
+      <BrandOutline className="pointer-events-none absolute -right-24 -bottom-16 h-[115%] max-w-none opacity-35 sm:right-0" />
+      <div className="relative w-full max-w-sm space-y-6">
         <div className="text-center">
-          <img src={iconUrl} alt="" className="mx-auto h-14 w-14" />
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">Declaraties</h1>
-          <p className="text-sm text-slate-500">Onkosten declareren en beoordelen</p>
+          <img src={logoUrl} alt="Hoevenaars" className="mx-auto h-12 w-auto" />
+          <h1 className="mt-8 font-heading text-5xl leading-none font-bold tracking-wide uppercase italic">Declaraties</h1>
+          <p className="mt-2 font-label text-base font-semibold tracking-[0.18em] text-white/80 uppercase">
+            Onkosten declareren en beoordelen
+          </p>
         </div>
 
         {api.mode === 'demo' ? (
@@ -100,7 +104,7 @@ export function Login() {
             </form>
           </Card>
         )}
-        <p className="text-center text-xs text-slate-400">Nog geen account? Vraag de financial controller om een uitnodiging.</p>
+        <p className="text-center text-sm text-white/70">Nog geen account? Vraag de financial controller om een uitnodiging.</p>
       </div>
     </div>
   )

@@ -82,7 +82,7 @@ function Users() {
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <Button onClick={() => setInviting(true)}>＋ Medewerker uitnodigen</Button>
+        <Button onClick={() => setInviting(true)}>Medewerker uitnodigen</Button>
       </div>
       {profiles.isLoading ? (
         <Loading />

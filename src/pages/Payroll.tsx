@@ -114,19 +114,19 @@ export function Payroll() {
       <div className={cx('mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4', q.isLoading && 'invisible')}>
         <Card className="p-3">
           <div className="text-xs text-slate-500">Totaal uit te betalen</div>
-          <div className="text-lg font-semibold tabular-nums">{formatEuro(summary.total)}</div>
+          <div className="font-tektur text-lg font-semibold tabular-nums">{formatEuro(summary.total)}</div>
         </Card>
         <Card className="p-3">
           <div className="text-xs text-slate-500">Medewerkers</div>
-          <div className="text-lg font-semibold">{summary.rows.length}</div>
+          <div className="font-tektur text-lg font-semibold">{summary.rows.length}</div>
         </Card>
         <Card className="p-3">
           <div className="text-xs text-slate-500">Declaraties</div>
-          <div className="text-lg font-semibold">{summary.rows.reduce((s, r) => s + r.count, 0)}</div>
+          <div className="font-tektur text-lg font-semibold">{summary.rows.reduce((s, r) => s + r.count, 0)}</div>
         </Card>
         <Card className="p-3">
           <div className="text-xs text-slate-500">Kilometers</div>
-          <div className="text-lg font-semibold">{formatKm(summary.km)}</div>
+          <div className="font-tektur text-lg font-semibold">{formatKm(summary.km)}</div>
         </Card>
       </div>
 

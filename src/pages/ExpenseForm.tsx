@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { AddressInput } from '../components/AddressInput'
-import { TYPE_ICONS } from '../components/ExpenseRow'
+import { TypeIcon } from '../components/icons'
 import { ProjectPicker } from '../components/ProjectPicker'
 import { ReceiptGallery, useReceipts } from '../components/Receipts'
 import { Button, Card, ErrorBox, Field, Input, Loading, PageTitle, Select, Sheet, Textarea } from '../components/ui'
@@ -60,11 +60,13 @@ export function ChooseType() {
           const t = active.find((x) => x.code === code)!
           return (
             <Link key={code} to={`/nieuw/${code}`} className="block">
-              <Card className="flex items-center gap-3 p-4 hover:border-brand-500">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-2xl">{TYPE_ICONS[code]}</span>
+              <Card className="flex items-center gap-3 p-4 transition-colors hover:border-ink">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-ink text-arctic">
+                  <TypeIcon type={code} className="h-6 w-6" />
+                </span>
                 <div>
-                  <div className="font-semibold">{t.name}</div>
-                  <div className="text-xs text-slate-500">{t.receipt_required ? 'Met foto van de bon' : 'Route wordt automatisch berekend'}</div>
+                  <div className="font-semibold text-ink">{t.name}</div>
+                  <div className="text-xs text-slate-600">{t.receipt_required ? 'Met foto van de bon' : 'Route wordt automatisch berekend'}</div>
                 </div>
               </Card>
             </Link>
@@ -164,7 +166,7 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
   return (
     <div className="mx-auto max-w-xl">
       <PageTitle>
-        {TYPE_ICONS[form.expense_type]} {type?.name ?? TYPE_LABELS[form.expense_type]}
+        {type?.name ?? TYPE_LABELS[form.expense_type]}
       </PageTitle>
 
       {existing?.status === 'afgekeurd_fc' && (
@@ -354,7 +356,7 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
 
       <Card className="mt-4 flex items-center justify-between p-4">
         <span className="text-sm text-slate-600">Te ontvangen</span>
-        <span className="text-xl font-bold tabular-nums">{formatEuro(amount || 0)}</span>
+        <span className="font-tektur text-xl font-semibold tabular-nums">{formatEuro(amount || 0)}</span>
       </Card>
       {isKm && <p className="mt-1 px-1 text-xs text-slate-500">Tarief {formatEuro(rate)} per km</p>}
 
