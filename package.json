@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:db": "bash supabase/tests/run.sh",
-    "test:e2e": "node e2e/demo-flow.cjs"
+    "test:e2e": "node e2e/demo-flow.cjs",
+    "build:artifact": "tsc -b && vite build --mode artifact && node scripts/artifact-html.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -34,6 +35,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   }
 }

@@ -5,6 +5,7 @@ import { useMe } from '../auth'
 import { hasRole } from '../lib/rules'
 import { resetDemo } from '../api/demoApi'
 import { cx } from './ui'
+import iconUrl from '../assets/icon.svg'
 
 interface NavItem {
   to: string
@@ -30,10 +31,10 @@ export function Layout() {
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="app-header no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5">
           <NavLink to="/" className="flex items-center gap-2 font-bold text-brand-700">
-            <img src="/icon.svg" alt="" className="h-7 w-7" />
+            <img src={iconUrl} alt="" className="h-7 w-7" />
             Declaraties
           </NavLink>
           <nav className="hidden gap-1 sm:flex">
@@ -71,7 +72,7 @@ export function Layout() {
               className="underline"
               onClick={() => {
                 resetDemo()
-                window.location.href = '/'
+                api.signOut()
               }}
             >
               Demo opnieuw beginnen

@@ -36,11 +36,13 @@ export function useExpenseMutation<A extends unknown[]>(fn: (...args: A) => Prom
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (args: A) => fn(...args),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['expenses'] })
-      qc.invalidateQueries({ queryKey: ['expense'] })
-      qc.invalidateQueries({ queryKey: ['receipts'] })
-      qc.invalidateQueries({ queryKey: ['audit'] })
-    },
+    // Wachten tot de lijsten ververst zijn, zodat het volgende scherm meteen klopt
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['expenses'] }),
+        qc.invalidateQueries({ queryKey: ['expense'] }),
+        qc.invalidateQueries({ queryKey: ['receipts'] }),
+        qc.invalidateQueries({ queryKey: ['audit'] }),
+      ]),
   })
 }

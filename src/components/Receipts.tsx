@@ -23,7 +23,8 @@ export async function prepareReceipt(file: File): Promise<{ blob: Blob; type: st
       maxSizeMB: 0.8,
       fileType: 'image/jpeg',
       initialQuality: 0.8,
-      useWebWorker: true,
+      // Geen web worker: die laadt de bibliotheek anders van een externe CDN
+      useWebWorker: false,
     })
     return { blob: compressed, type: 'image/jpeg' }
   } catch {

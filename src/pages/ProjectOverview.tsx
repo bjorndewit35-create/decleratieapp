@@ -8,6 +8,7 @@ import { Button, Card, Empty, ErrorBox, Field, Input, Loading, PageTitle, Sheet 
 import { useExpenseMutation, useExpenseTypes, useLookup, useProjects } from '../hooks'
 import { downloadProjectExcel } from '../lib/exports'
 import { formatEuro, hasRole, projectOverview } from '../lib/rules'
+import { CAN_PRINT } from '../env'
 
 const firstOfMonth = () => {
   const d = new Date()
@@ -25,6 +26,7 @@ export function ProjectOverview() {
   const [to, setTo] = useState(today())
   const [invoicing, setInvoicing] = useState(false)
   const [reference, setReference] = useState('')
+  const [exportError, setExportError] = useState<unknown>(null)
 
   const mine = useMemo(
     () => (projects.data ?? []).filter((p) => hasRole(me, 'financial_controller') || p.account_manager_id === me.id),
@@ -51,13 +53,15 @@ export function ProjectOverview() {
               <Button
                 variant="secondary"
                 disabled={!q.data?.length}
-                onClick={() => downloadProjectExcel(project, overview, types.data ?? [], from, to)}
+                onClick={() => downloadProjectExcel(project, overview, types.data ?? [], from, to).catch(setExportError)}
               >
                 Excel
               </Button>
-              <Button variant="secondary" disabled={!q.data?.length} onClick={() => window.print()}>
-                PDF / printen
-              </Button>
+              {CAN_PRINT && (
+                <Button variant="secondary" disabled={!q.data?.length} onClick={() => window.print()}>
+                  PDF / printen
+                </Button>
+              )}
             </>
           )
         }
@@ -91,7 +95,7 @@ export function ProjectOverview() {
               Klant: {project.client} · periode {from} t/m {to}
             </div>
           </div>
-          <ErrorBox error={q.error} />
+          <ErrorBox error={q.error ?? exportError} />
           <div className="mb-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
             <Card className="p-3">
               <div className="text-xs text-slate-500">Totaal gemaakt</div>

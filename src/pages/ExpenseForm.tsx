@@ -6,7 +6,7 @@ import { AddressInput } from '../components/AddressInput'
 import { TYPE_ICONS } from '../components/ExpenseRow'
 import { ProjectPicker } from '../components/ProjectPicker'
 import { ReceiptGallery, useReceipts } from '../components/Receipts'
-import { Button, Card, ErrorBox, Field, Input, Loading, PageTitle, Select, Textarea } from '../components/ui'
+import { Button, Card, ErrorBox, Field, Input, Loading, PageTitle, Select, Sheet, Textarea } from '../components/ui'
 import { useAccountManagers, useExpenseMutation, useExpenseTypes, useProjects, useSettings } from '../hooks'
 import {
   EDITABLE,
@@ -106,6 +106,7 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
   const [routeBusy, setRouteBusy] = useState(false)
   const [routeError, setRouteError] = useState<unknown>(null)
   const [errors, setErrors] = useState<string[]>([])
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const receipts = useReceipts(form.id)
 
   const type = types.data?.find((t) => t.code === form.expense_type)
@@ -391,14 +392,28 @@ function ExpenseFormInner({ initial, existing }: { initial: ExpenseInput; existi
             variant="ghost"
             className="text-red-600"
             disabled={busy}
-            onClick={async () => {
-              if (!confirm('Deze declaratie verwijderen?')) return
-              await remove.mutateAsync([existing.id])
-              navigate('/')
-            }}
+            onClick={() => setConfirmDelete(true)}
           >
             Verwijderen
           </Button>
+        )}
+        {existing && (
+          <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Concept verwijderen">
+            <div className="space-y-3">
+              <p className="text-sm text-slate-600">De declaratie en de bijbehorende bonnen worden verwijderd.</p>
+              <Button
+                variant="danger"
+                className="w-full"
+                busy={remove.isPending}
+                onClick={async () => {
+                  await remove.mutateAsync([existing.id])
+                  navigate('/')
+                }}
+              >
+                Verwijderen
+              </Button>
+            </div>
+          </Sheet>
         )}
       </div>
     </div>

@@ -32,6 +32,14 @@ npm run dev
 
 Open http://localhost:5173 en kies Emma (medewerker), Arie (accountmanager) of Fien (financial controller).
 
+### Demo als Claude-artifact
+
+```bash
+npm run build:artifact
+```
+
+Maakt `dist-artifact/declaraties-demo.html`: één bestand met de complete demo, zonder service worker, met navigatie in het geheugen en zonder printknoppen (printen kan niet in een artifact). Downloads van CSV/Excel lopen daar via de downloads-functie van de Claude-viewer.
+
 ## In gebruik nemen
 
 1. **Supabase-project** aanmaken op supabase.com, regio *Central EU (Frankfurt)*.

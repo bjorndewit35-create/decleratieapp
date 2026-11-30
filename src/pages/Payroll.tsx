@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fragment, useMemo, useState } from 'react'
 import { api } from '../api'
 import { ExpenseRow } from '../components/ExpenseRow'
-import { Button, Card, Empty, ErrorBox, Loading, PageTitle, Pill, cx } from '../components/ui'
+import { Button, Card, Empty, ErrorBox, Loading, PageTitle, Pill, Sheet, cx } from '../components/ui'
+import { CAN_PRINT } from '../env'
 import { useExpenseTypes, useProfiles, useProjects } from '../hooks'
 import { downloadLoketCsv, downloadPayrollExcel } from '../lib/exports'
 import { TYPE_LABELS, TYPE_ORDER, formatEuro, formatKm, formatPeriod, openPeriod, payrollSummary, shiftPeriod } from '../lib/rules'
@@ -20,6 +21,7 @@ export function Payroll() {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const [confirmClose, setConfirmClose] = useState(false)
 
   const summary = useMemo(() => payrollSummary(q.data ?? [], profiles.data ?? []), [q.data, profiles.data])
   const isClosed = closed.includes(current)
@@ -47,7 +49,7 @@ export function Payroll() {
             <Button
               variant="secondary"
               disabled={!summary.rows.length || busy}
-              onClick={() => run(async () => downloadLoketCsv(summary, types.data ?? [], current))}
+              onClick={() => run(() => downloadLoketCsv(summary, types.data ?? [], current))}
             >
               CSV voor Loket
             </Button>
@@ -60,16 +62,18 @@ export function Payroll() {
             >
               Excel
             </Button>
-            <Button variant="secondary" disabled={!summary.rows.length} onClick={() => window.print()}>
-              PDF / printen
-            </Button>
+            {CAN_PRINT && (
+              <Button variant="secondary" disabled={!summary.rows.length} onClick={() => window.print()}>
+                PDF / printen
+              </Button>
+            )}
           </>
         }
       >
         Loonadministratie
       </PageTitle>
 
-      <div className="no-print mb-4 flex items-center justify-between gap-2">
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <Button variant="ghost" aria-label="Vorige maand" onClick={() => setPeriod(shiftPeriod(current, -1))}>
             ‹
@@ -85,14 +89,12 @@ export function Payroll() {
             variant="ghost"
             busy={busy}
             onClick={() =>
-              run(async () => {
-                if (isClosed) await api.reopenPeriod(current)
-                else {
-                  if (!confirm(`${formatPeriod(current)} afsluiten? Nieuwe goedkeuringen vallen dan in de volgende maand.`)) return
-                  await api.closePeriod(current)
-                }
-                await qc.invalidateQueries({ queryKey: ['periods'] })
-              })
+              isClosed
+                ? run(async () => {
+                    await api.reopenPeriod(current)
+                    await qc.invalidateQueries({ queryKey: ['periods'] })
+                  })
+                : setConfirmClose(true)
             }
           >
             {isClosed ? 'Heropenen' : 'Maand afsluiten'}
@@ -194,6 +196,29 @@ export function Payroll() {
           </table>
         </Card>
       )}
+      <Sheet open={confirmClose} onClose={() => setConfirmClose(false)} title={`${formatPeriod(current)} afsluiten`}>
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600">
+            Het overzicht van deze maand verandert daarna niet meer. Declaraties die je hierna goedkeurt, vallen in de volgende maand.
+            Je kunt de maand later heropenen.
+          </p>
+          <Button
+            className="w-full"
+            busy={busy}
+            onClick={() =>
+              run(async () => {
+                // Op deze maand blijven staan, ook al schuift de open periode door
+                setPeriod(current)
+                await api.closePeriod(current)
+                await qc.invalidateQueries({ queryKey: ['periods'] })
+                setConfirmClose(false)
+              })
+            }
+          >
+            Maand afsluiten
+          </Button>
+        </div>
+      </Sheet>
     </div>
   )
 }

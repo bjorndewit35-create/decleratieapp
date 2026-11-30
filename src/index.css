@@ -9,6 +9,10 @@
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+html {
+  color-scheme: light;
+}
+
 html,
 body {
   background: #f6f7f9;
@@ -25,6 +29,20 @@ input,
 select,
 textarea {
   font-size: 16px;
+}
+
+/* Als Claude-artifact: de viewer reserveert zelf ruimte voor de systeembalk bovenaan */
+.artifact .app-header {
+  top: env(safe-area-inset-top, 0px);
+  padding-top: 0;
+}
+.artifact body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 40;
+  background: #fff;
 }
 
 @media print {

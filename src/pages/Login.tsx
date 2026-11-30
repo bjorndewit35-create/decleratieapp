@@ -3,6 +3,7 @@ import { api } from '../api'
 import { DEMO_USERS, setDemoUser } from '../api/demoApi'
 import { useAuth } from '../auth'
 import { Button, Card, ErrorBox, Field, Input } from '../components/ui'
+import iconUrl from '../assets/icon.svg'
 
 export function Login() {
   const { refresh } = useAuth()
@@ -31,7 +32,7 @@ export function Login() {
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <img src="/icon.svg" alt="" className="mx-auto h-14 w-14" />
+          <img src={iconUrl} alt="" className="mx-auto h-14 w-14" />
           <h1 className="mt-3 text-2xl font-bold text-slate-900">Declaraties</h1>
           <p className="text-sm text-slate-500">Onkosten declareren en beoordelen</p>
         </div>

@@ -1,4 +1,4 @@
-// Demo-modus: alle gegevens staan in de browser (localStorage).
+// Demo-modus: alle gegevens staan in de browser (localStorage, anders in het geheugen).
 // Bedoeld om de app uit te proberen zonder Supabase. Volgt dezelfde regels als de database.
 import type { Api } from './types'
 import type {
@@ -29,6 +29,40 @@ interface Db {
 const KEY = 'declaratie-demo-db'
 const USER_KEY = 'declaratie-demo-user'
 const VERSION = 1
+
+/**
+ * Browseropslag met terugval naar het geheugen: in een privévenster of een voorbeeldweergave
+ * kan localStorage ontbreken of fouten geven. De demo werkt dan gewoon, alleen zonder bewaren.
+ */
+const memory = new Map<string, string>()
+const store = {
+  get(key: string): string | null {
+    if (memory.has(key)) return memory.get(key)!
+    try {
+      const v = localStorage.getItem(key)
+      if (v != null) memory.set(key, v)
+      return v
+    } catch {
+      return null
+    }
+  },
+  set(key: string, value: string) {
+    memory.set(key, value)
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      /* alleen in het geheugen */
+    }
+  },
+  remove(key: string) {
+    memory.delete(key)
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      /* niets te doen */
+    }
+  },
+}
 
 const ids = {
   fc: 'demo-fc',
@@ -144,7 +178,7 @@ function seed(): Db {
 
 function load(): Db {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = store.get(KEY)
     if (raw) {
       const db = JSON.parse(raw) as Db
       if (db.version === VERSION) return db
@@ -158,11 +192,7 @@ function load(): Db {
 }
 
 function save(db: Db) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(db))
-  } catch {
-    throw new Error('De demo-opslag in je browser is vol. Gebruik "Demo opnieuw beginnen".')
-  }
+  store.set(KEY, JSON.stringify(db))
 }
 
 const delay = () => new Promise((r) => setTimeout(r, 120))
@@ -177,13 +207,13 @@ function haversine(a: [number, number], b: [number, number]) {
 }
 
 export function resetDemo() {
-  localStorage.removeItem(KEY)
-  localStorage.removeItem(USER_KEY)
+  store.remove(KEY)
+  store.remove(USER_KEY)
 }
 
 export function setDemoUser(id: string | null) {
-  if (id) localStorage.setItem(USER_KEY, id)
-  else localStorage.removeItem(USER_KEY)
+  if (id) store.set(USER_KEY, id)
+  else store.remove(USER_KEY)
 }
 
 export function createDemoApi(): Api {
@@ -191,7 +221,7 @@ export function createDemoApi(): Api {
   const notify = () => listeners.forEach((l) => l())
 
   const me = () => {
-    const id = localStorage.getItem(USER_KEY)
+    const id = store.get(USER_KEY)
     const db = load()
     const p = db.profiles.find((x) => x.id === id && x.active)
     if (!p) throw new Error('Niet ingelogd')

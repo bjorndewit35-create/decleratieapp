@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { IS_ARTIFACT } from './env'
 import { AuthProvider, useAuth } from './auth'
 import { Layout } from './components/Layout'
 import { Loading } from './components/ui'
@@ -89,14 +90,17 @@ function AppRoutes() {
   )
 }
 
+// In een artifact kan de app geen eigen adressen gebruiken: navigatie blijft in het geheugen.
+const Router = IS_ARTIFACT ? MemoryRouter : BrowserRouter
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <Router>
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   )
 }

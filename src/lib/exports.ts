@@ -1,7 +1,33 @@
 import type { Expense, ExpenseType, PersonRef, Project } from './types'
 import { STATUS_LABELS, TYPE_LABELS, TYPE_ORDER, formatPeriod, loketLines, payrollSummary, projectOverview } from './rules'
 
-function download(blob: Blob, filename: string) {
+interface DownloadsApi {
+  save(request: { filename: string; data: Blob }): Promise<unknown>
+}
+type ClaudeHost = { claude?: { use?: (name: string) => Promise<unknown> } }
+
+/**
+ * Biedt een bestand aan. Binnen een Claude-artifact gaat dat via de downloads-functie van
+ * de viewer (die vraagt de gebruiker om bevestiging); daarbuiten via een gewone download.
+ */
+async function download(blob: Blob, filename: string) {
+  const host = (window as unknown as ClaudeHost).claude
+  if (host?.use) {
+    const downloads = (await host.use('downloads')) as DownloadsApi | null
+    if (downloads) {
+      try {
+        await downloads.save({ filename, data: blob })
+      } catch (e) {
+        const code = (e as { code?: string }).code
+        if (code === 'declined') return
+        if (code === 'host_unavailable') throw new Error('Opslaan kan niet in deze app. Open de demo in een browser of op een computer.')
+        if (code === 'rate_limited') throw new Error('Er staat al een opslagvraag open. Probeer het zo nog eens.')
+        throw new Error('Het bestand kon niet worden opgeslagen.')
+      }
+      return
+    }
+    throw new Error('Bestanden opslaan is in deze weergave niet beschikbaar.')
+  }
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -24,13 +50,13 @@ export function toCsv(rows: (string | number | null)[][]): string {
   return '﻿' + rows.map((r) => r.map(cell).join(';')).join('\r\n')
 }
 
-export function downloadLoketCsv(summary: ReturnType<typeof payrollSummary>, types: ExpenseType[], period: string) {
+export async function downloadLoketCsv(summary: ReturnType<typeof payrollSummary>, types: ExpenseType[], period: string) {
   const lines = loketLines(summary, types, period)
   const csv = toCsv([
     ['Personeelsnummer', 'Naam', 'Looncomponent', 'Omschrijving', 'Bedrag', 'Periode'],
     ...lines.map((l) => [l.personeelsnummer, l.naam, l.looncomponent, l.omschrijving, l.bedrag, l.periode]),
   ])
-  download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `declaraties-loket-${period}.csv`)
+  await download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `declaraties-loket-${period}.csv`)
 }
 
 const euroFmt = '€ #,##0.00'
@@ -92,7 +118,7 @@ export async function downloadPayrollExcel(
   ds.getColumn(4).width = 32
 
   const buf = await wb.xlsx.writeBuffer()
-  download(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `declaraties-${period}.xlsx`)
+  await download(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `declaraties-${period}.xlsx`)
 }
 
 export async function downloadProjectExcel(
@@ -131,7 +157,7 @@ export async function downloadProjectExcel(
   ws.columns.forEach((c) => (c.width = 16))
   ws.getColumn(4).width = 34
   const buf = await wb.xlsx.writeBuffer()
-  download(
+  await download(
     new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
     `projectkosten-${project.project_number}-${from}-${to}.xlsx`,
   )
